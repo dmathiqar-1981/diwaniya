@@ -217,16 +217,17 @@ function send(o){return api("PATCH","",o).then(tick).catch(()=>alert("تعذّر
 function start(msg){A.innerHTML=`<h1>ديوانية السيد العنبكي</h1><input id="nm" placeholder="اسمك" maxlength="20" value="${esc(ls("n"))}"><input id="rc" placeholder="رمز الغرفة" inputmode="numeric" value="${esc(location.hash.slice(1))}">${B("دخول الغرفة","join()","g")}${B("إنشاء غرفة جديدة","create()")}<p>${msg||""}</p>`}
 async function enter(isNew){var n=nm.value.trim();if(!n)return;say(new Date().getHours()<12?"am":"pm");ls("n",n);
  try{var r=isNew?null:await api("GET","");if(!isNew&&!r)return start("الغرفة غير موجودة");
- var ps=r&&r.p||{};me=Object.keys(ps).find(i=>ps[i].n==n);
+ var ps=r&&r.p||{};if(r&&Object.values(r.ban||{}).includes(n))return start("لقد أخرجك المضيف من هذه الغرفة");me=Object.keys(ps).find(i=>ps[i].n==n);
  if(!me){if(Object.keys(ps).length>=20)return start("الغرفة ممتلئة");me="p"+Math.random().toString(36).slice(2,9);var t=Object.values(ps).filter(x=>!x.t).length>Object.keys(ps).length/2?1:0;
  if(isNew)await api("PUT","",{host:me,st:"lobby",p:{[me]:{n,t:0}}});else await api("PUT","/p/"+me,{n,t})}
  location.hash=room;last="";clearInterval(poll);poll=setInterval(tick,1500);tick()}catch(e){start("تعذّر الاتصال، تأكد من الإنترنت")}}
 function create(){room=String(1000+Math.random()*9000|0);enter(true)}
 function join(){room=rc.value.trim();if(/^\d{4}$/.test(room))enter()}
-function tick(){return api("GET","").then(r=>{var j=JSON.stringify(r);if(!r||j==last)return;last=j;var o=S;S=r;
+function tick(){return api("GET","").then(r=>{var j=JSON.stringify(r);if(!r||j==last)return;last=j;var o=S;S=r;if(!r.p||!r.p[me]){clearInterval(poll);S=null;location.hash="";return start("أخرجك المضيف من الغرفة")}
  if(o&&o.st=="q"&&r.st=="res")say(r.ok?"ok":"no");else if(o&&r.help>(o.help||0))say("help");render()}).catch(()=>{})}
 function team(t){return Object.keys(S.p).filter(i=>S.p[i].t==t).sort()}
 function cur(){var m=team(S.i%2);return m[(S.i>>1)%m.length]}
+function kick(i){var g=S.st=="q"||S.st=="res";if(g&&team(S.p[i].t).length<2)return alert("لا يمكن طرد اللاعب الوحيد في فريقه أثناء الجولة");if(confirm("طرد "+S.p[i].n+"؟"))send({["p/"+i]:null,["ban/"+i]:S.p[i].n})}
 function sw(i){send({["p/"+i+"/t"]:S.p[i].t?0:1})}
 function mix(){var o={};Object.keys(S.p).sort(()=>Math.random()-.5).forEach((i,n)=>o["p/"+i+"/t"]=n%2);send(o)}
 async function begin(){var c=[0,1,2,3,4].filter(i=>document.getElementById("c"+i).checked);if(!c.length||!team(0).length||!team(1).length)return alert("اختر قسماً، ويلزم لاعب في كل فريق");await upd();S.cats=c;next(0,{s:[0,0],h:null,cats:c})}
@@ -242,7 +243,7 @@ function help(k){var t=S.i%2,o={["h/"+t+"/"+k]:1,help:(S.help||0)+1};
  if(k=="ch"){S.help=o.help;return next(S.i,{["h/"+t+"/ch"]:1,help:o.help})}send(o)}
 function bye(){say("bye");clearInterval(poll);S=null;location.hash="";start("في أمان الله")}
 function render(){var host=S.host==me,h=`<h1>ديوانية السيد العنبكي</h1>`,ps=S.p;
- if(S.st=="lobby"){h+=`<p>رمز الغرفة: <b>${room}</b> (${Object.keys(ps).length} لاعب)</p><div class="s">${[0,1].map(t=>`<div>الفريق ${t+1}${team(t).map(i=>B(esc(ps[i].n),`sw('${i}')`,"",!host)).join("")}</div>`).join("")}</div>`;
+ if(S.st=="lobby"){h+=`<p>رمز الغرفة: <b>${room}</b> (${Object.keys(ps).length} لاعب)</p><div class="s">${[0,1].map(t=>`<div>الفريق ${t+1}${team(t).map(i=>B(esc(ps[i].n),`sw('${i}')`,"",!host)+(host&&i!=me?B("طرد "+esc(ps[i].n),`kick('${i}')`,"no"):"")).join("")}</div>`).join("")}</div>`;
  h+=host?B("تقسيم عشوائي","mix()")+K.map((k,i)=>`<label><input type="checkbox" id="c${i}" checked style="width:auto">${k}</label> `).join("")+B("ابدأ المسابقة","begin()","g"):"<p>بانتظار المضيف…</p>"}
  else{var t=S.i%2,c=cur(),my=c==me,q=S.q,hp=S.h&&S.h[t]||{};
  h+=`<div class="s">${[0,1].map(n=>`<div>الفريق ${n+1}<br><b>${S.s[n]}</b></div>`).join("")}</div>`;
@@ -253,7 +254,7 @@ function render(){var host=S.host==me,h=`<h1>ديوانية السيد العن�
  if(my)h+=B("حذف إجابتين","help('cut')","g",hp.cut)+B("تغيير السؤال","help('ch')","g",hp.ch)+B("سؤال المنافس","help('riv')","g",hp.riv);
  if(tq!=q.q){tq=q.q;left=30}}
  if(host)h+=S.st=="res"?B("الدور التالي","next(S.i+1)","g"):B("تخطي اللاعب","answer('')")}}
- A.innerHTML=h+B("خروج","bye()");clock()}
+ if(host&&S.st!="lobby")h+="<details><summary>طرد لاعب</summary>"+Object.keys(ps).filter(i=>i!=me).map(i=>B(esc(ps[i].n),`kick('${i}')`,"no")).join("")+"</details>";A.innerHTML=h+B("خروج","bye()");clock()}
 function clock(){var e=document.getElementById("t");if(e)e.textContent=S&&S.st=="q"?left:""}
 setInterval(()=>{if(S&&S.st=="q"&&left>0){left--;clock();if(!left&&cur()==me)answer("")}},1000);
 start();
