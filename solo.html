@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ديوانية السيد العنبكي</title><meta name="apple-mobile-web-app-capable" content="yes"><style>
 body{margin:0 auto;max-width:560px;background:#10263f;color:#f6efdc;font:18px sans-serif;padding:14px;text-align:center;min-height:100vh}html{background:#10263f}
 h1{color:#e3b34c;margin:10px 0;border-bottom:4px double #2a9d96;padding-bottom:8px}
-button,input,textarea{font:inherit;border-radius:12px;padding:12px;margin:4px 0;width:100%;box-sizing:border-box;border:2px solid #2a9d96;background:#17365a;color:#f6efdc}
+select,button,input,textarea{font:inherit;border-radius:12px;padding:12px;margin:4px 0;width:100%;box-sizing:border-box;border:2px solid #2a9d96;background:#17365a;color:#f6efdc}
 button.g{background:#e3b34c;border-color:#e3b34c;color:#10263f;font-weight:bold}button.no{background:#7a1f2b}button:disabled{opacity:.3}
 .r,.s{display:flex;gap:8px}.s>div{flex:1;padding:8px;border:2px solid #17365a;border-radius:10px}.s .on{border-color:#e3b34c}
 .q{font-size:25px;margin:16px 0;line-height:1.6}#t{font-size:44px;color:#e3b34c}small{opacity:.8}
@@ -620,7 +620,7 @@ function begin(){var p=[0,1].map(i=>document.getElementById("p"+i).value.split("
 function resume(){var s=load("solo",0);st=s.st;code=s.code;pb={};sync();home()}
 function newRound(){fire(0);Object.assign(st,{sc:[0,0],t:0,ps:0,tu:{},h:[{},{}],dbl:[0,0],sk:[0,0],mx:[0,0],sl:[0,0],dw:[0,0],pn:0,over:0});pb={};home()}
 function home(){stopT();fire(0);st.ph="home";save0();pub({ph:"home",qt:"",qa:"",qo:null,msg:"",rev:0,t0:null,cn:cn(st.t)});var u=k=>mmss(st.tu[k]||0)+"/"+mmss(LIM[k]);
- view('<h1>ديوانية السيد العنبكي</h1>'+hdr()+'<p>الدور: <b>'+nm(st.t)+'</b> · '+cn(st.t)+'</p><p>المقترح: <b>'+PLAN[st.pn%PLAN.length]+'</b></p>'+K.map((k,i)=>B(k+" <small>"+u(i)+"</small>","cat("+i+")")).join("")+B("من غير كلام <small>"+u("c0")+" · "+u("c1")+"</small>","charade()","g")+B("ألعاب التحدي <small>"+u("g")+"</small>","games()","g")+B("⚡ جولة البرق <small>"+u("l")+"</small>","lt()","g")+B("إعلان الفائز","final()")+'<p><small>رابط شاشة العرض:</small></p><input id="lk" readonly dir="ltr" value="'+location.href.split("#")[0]+"#v"+code+'">'+B("نسخ الرابط","lk.select();document.execCommand('copy');this.textContent='تم النسخ'")+B("جلسة جديدة","localStorage.removeItem('solo');setup()")+B("تحديث من الإنترنت","update()"))}
+ view('<h1>ديوانية السيد العنبكي</h1>'+hdr()+'<p>الدور: <b>'+nm(st.t)+'</b> · '+cn(st.t)+'</p><p>المقترح: <b>'+PLAN[st.pn%PLAN.length]+'</b></p>'+K.map((k,i)=>B(k+" <small>"+u(i)+"</small>","cat("+i+")")).join("")+B("من غير كلام <small>"+u("c0")+" · "+u("c1")+"</small>","charade()","g")+B("ألعاب التحدي <small>"+u("g")+"</small>","games()","g")+B("⚡ جولة البرق <small>"+u("l")+"</small>","lt()","g")+B("إعلان الفائز","final()")+'<p><small>رابط شاشة العرض:</small></p><input id="lk" readonly dir="ltr" value="'+location.href.split("#")[0]+"#v"+code+'">'+B("نسخ الرابط","lk.select();document.execCommand('copy');this.textContent='تم النسخ'")+B("جلسة جديدة","localStorage.removeItem('solo');setup()")+B("إدارة الأسئلة","manage()")+B("تحديث من الإنترنت","update()"))}
 function stopT(){clearInterval(tm.iv);tm.iv=0}
 function startT(sec,key,end){stopT();tm.left=sec;pub({dur:sec,t0:{".sv":"timestamp"},rev:0});tm.iv=setInterval(()=>{tm.left--;st.ps++;st.tu[key]=(st.tu[key]||0)+1;var e=document.getElementById("t");if(e)e.textContent=tm.left;e=document.getElementById("sc");if(e)e.textContent=mmss(SESS-st.ps);
  if(st.ps==SESS-300)toast("باقي 5 دقائق: اقترح جولة البرق ⚡");if(st.ps>=SESS&&!st.over){st.over=1;toast("انتهت ساعة اللعب، أكمل السؤال الحالي")}
@@ -675,13 +675,31 @@ function drender(){var d=D,h='<div class="s">'+[0,1].map(i=>'<div class="'+(d.t=
  if(pph=="end"&&d.ph!="end")fire(0);pph=d.ph;view(h);dtick()}
 function dtick(){var e=document.getElementById("t");if(!e||!D)return;if(D.rev||!D.t0||!D.dur){e.textContent="";return}var r=Math.max(0,Math.ceil(D.dur-(Date.now()+off-D.t0)/1000));e.textContent=r?r:"انتهى الوقت"}
 var U="https://gist.githubusercontent.com/dmathiqar-1981/fd699fae48ed46859024895e4304ecc6/raw/gistfile1.txt";
-function pull(){return fetch(U,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{var ok=t.replace(/\uFEFF|\r/g,"").split("\n").map(l=>l.trim()).filter(l=>/^([1-5]\|[1-3]\|[^|]+\|[^|]+|t\|[^|]+|g\|[^|]+\|[^|]+)$/.test(l));if(!ok.length)throw 0;var old=load("r","").split("\n");save("r",ok.join("\n"));build();DB2=DB;return ok.filter(l=>old.indexOf(l)<0).length})}
+function pull(){return fetch(U,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{var ok=t.replace(/\uFEFF|\r/g,"").split("\n").map(l=>l.trim()).filter(l=>/^([1-5]\|[1-3]\|[^|]+\|[^|]+|t\|[^|]+|g\|[^|]+\|[^|]+)$/.test(l));if(!ok.length)throw 0;var old=load("r","").split("\n");save("r",ok.join("\n"));build();ov();return ok.filter(l=>old.indexOf(l)<0).length})}
 function update(){view('<h1>التحديث</h1><p id="um">جارٍ الفحص...</p>'+B("رجوع","home()"));var m=um;pull().then(n=>{m.textContent=n?"تم التحديث، الجديد: "+n:"لا يوجد جديد"}).catch(()=>{m.textContent="تعذّر التحديث. تأكد من الإنترنت."})}
-function manage(){view('<h1>إدارة الأسئلة</h1><select id="mc">'+K.map((k,i)=>'<option value="'+(i+1)+'">'+k+'</option>').join("")+'</select><select id="ml"><option value="1">سهل</option><option value="2">متوسط</option><option value="3">صعب</option></select><input id="mq" placeholder="السؤال"><input id="ma" placeholder="الجواب">'+B("إضافة السؤال","add()","g")+'<p>أسئلتك (للتعديل أو الحذف أو الاستيراد أو النسخ الاحتياطي)<br><small>سؤال: القسم|المستوى|السؤال|الجواب<br>عنوان: t|الاسم<br>لعبة: g|الاسم|الشرح</small></p><textarea id="mt" rows="8"></textarea>'+B("حفظ التغييرات","keep()","g")+B("نسخ الكل","mt.select();document.execCommand('copy');this.textContent='تم النسخ'")+B("رجوع","home()"));mt.value=load("c","")}
-function keep(){save("c",mt.value);build();DB2=DB;manage()}
-function add(){if(!mq.value.trim()||!ma.value.trim())return;mt.value+=(mt.value?"\n":"")+[mc.value,ml.value,mq.value,ma.value].map(v=>v.replace(/[|\n]/g," ")).join("|");keep()}
 
-build();
-DB2=DB;
+function $(i){return document.getElementById(i)}
+var MS={c:0,l:0,i:-1};
+function OV(){return load("ov",{e:{},d:[],a:[]})}
+function ov(){var o=OV();DB.forEach(cs=>cs.forEach(ls=>{for(var i=ls.length-1;i>=0;i--){var x=ls[i];if(o.d.includes(x))ls.splice(i,1);else if(o.e[x])ls[i]=o.e[x]}}));o.a.forEach(x=>DB[x.c][x.l].push(x.q+"|"+x.a));DB2=DB}
+function oset(o){save("ov",o);build();ov();manage()}
+function mkey(o,x){return Object.keys(o.e).find(k=>o.e[k]==x)||x}
+function aidx(o,x){return o.a.findIndex(y=>y.c==MS.c&&y.l==MS.l&&y.q+"|"+y.a==x)}
+function cl(v){return v.replace(/[|\n]/g," ").trim()}
+function mnav(){MS.c=+$("mc").value;MS.l=+$("ml").value;MS.i=-1;manage()}
+function msel(){MS.i=+$("mi").value;manage()}
+function msave(){var o=OV(),x=DB2[MS.c][MS.l][MS.i],q=cl($("mq").value),a=cl($("ma").value);if(!q||!a)return alert("أكمل السؤال والجواب");var ai=aidx(o,x);if(ai>=0)o.a[ai]={c:MS.c,l:MS.l,q,a};else o.e[mkey(o,x)]=q+"|"+a;oset(o)}
+function mdel(){if(!confirm("حذف هذا السؤال؟"))return;var o=OV(),x=DB2[MS.c][MS.l][MS.i],ai=aidx(o,x);if(ai>=0)o.a.splice(ai,1);else{var k=mkey(o,x);delete o.e[k];o.d.push(k)}MS.i=-1;oset(o)}
+function mrest(){var o=OV(),x=DB2[MS.c][MS.l][MS.i];delete o.e[mkey(o,x)];oset(o)}
+function madd(){var q=cl($("aq").value),a=cl($("aa").value);if(!q||!a)return alert("اكتب السؤال والجواب");var o=OV();o.a.push({c:MS.c,l:MS.l,q,a});MS.i=-1;oset(o);toast("تمت الإضافة")}
+function mundel(){var o=OV();o.d=[];oset(o)}
+function mimp(){try{var o=JSON.parse($("bk").value);if(!o.e||!o.d||!o.a)throw 0;oset(o);toast("تم الاستيراد")}catch(e){alert("نص النسخة غير صالح")}}
+function mback(){st?home():setup()}
+function manage(){var o=OV(),L=DB2[MS.c][MS.l],x=L[MS.i],sel=(id,n,arr,f)=>'<select id="'+id+'" onchange="'+f+'">'+arr.map((t,i)=>'<option value="'+i+'"'+(i==n?" selected":"")+'>'+t+'</option>').join("")+'</select>';
+ view('<h1>إدارة الأسئلة</h1>'+sel("mc",MS.c,K,"mnav()")+sel("ml",MS.l,["سهل","متوسط","صعب"],"mnav()")+'<p><small>'+L.length+' سؤالاً</small></p><select id="mi" onchange="msel()"><option value="-1">اختر سؤالاً للتعديل…</option>'+L.map((v,i)=>'<option value="'+i+'"'+(i==MS.i?" selected":"")+'>'+(i+1)+". "+esc(v.split("|")[0].slice(0,45))+'</option>').join("")+'</select>'
+ +(x?'<input id="mq" value="'+esc(x.split("|")[0])+'" placeholder="السؤال"><input id="ma" value="'+esc(x.split("|")[1]||"")+'" placeholder="الجواب">'+B("حفظ التعديل","msave()","g")+B("حذف السؤال","mdel()","no")+(Object.values(o.e).includes(x)?B("استعادة الأصل","mrest()"):""):"")
+ +'<h2>إضافة سؤال في '+K[MS.c]+' ('+["سهل","متوسط","صعب"][MS.l]+')</h2><input id="aq" placeholder="السؤال"><input id="aa" placeholder="الجواب">'+B("إضافة","madd()","g")
+ +(o.d.length?B("استعادة المحذوف ("+o.d.length+")","mundel()"):"")+'<h2>نسخة احتياطية</h2><textarea id="bk" rows="3">'+esc(JSON.stringify(o))+'</textarea>'+B("نسخ","$('bk').select();document.execCommand('copy');this.textContent='تم النسخ'")+B("استيراد النص الملصق","mimp()")+B("رجوع","mback()"))}
+build();ov();
 if(DISP)dstart();else{setup();pull().catch(()=>{})}
 </script></body></html>
